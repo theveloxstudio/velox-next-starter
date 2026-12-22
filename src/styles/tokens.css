@@ -1,18 +1,199 @@
-/* The only file that may hold raw color values. `npm run check` enforces it. */
+/*
+ * Token contract. The only file that may hold raw color values: `npm run check`
+ * enforces it. Change the base block to restyle the product. Components use the
+ * utilities mapped under @theme, never a base token.
+ */
 
+/* Base: a new product edits these. */
+:root {
+  --base-neutral-hue: 255;
+  --base-neutral-chroma: 0.012;
+  --base-accent-hue: 255;
+  --base-accent-chroma: 0;
+  --base-radius: 0.625rem;
+  --base-space: 0.25rem;
+  --base-font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --base-content-width: 72rem;
+  --base-duration: 140ms;
+  --base-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Color roles, derived from the base. Each holds a light and a dark value. */
 :root {
   color-scheme: light dark;
-  --ground: light-dark(oklch(0.99 0.002 255), oklch(0.165 0.008 255));
-  --ink: light-dark(oklch(0.21 0.014 255), oklch(0.95 0.004 255));
-  --ink-muted: light-dark(oklch(0.47 0.016 255), oklch(0.72 0.012 255));
+
+  --ground: light-dark(
+    oklch(0.982 calc(var(--base-neutral-chroma) * 0.25) var(--base-neutral-hue)),
+    oklch(0.165 calc(var(--base-neutral-chroma) * 0.7) var(--base-neutral-hue))
+  );
+  --object: light-dark(
+    oklch(0.998 calc(var(--base-neutral-chroma) * 0.08) var(--base-neutral-hue)),
+    oklch(0.205 calc(var(--base-neutral-chroma) * 0.75) var(--base-neutral-hue))
+  );
+  --well: light-dark(
+    oklch(0.958 calc(var(--base-neutral-chroma) * 0.4) var(--base-neutral-hue)),
+    oklch(0.245 calc(var(--base-neutral-chroma) * 0.8) var(--base-neutral-hue))
+  );
+
+  --ink: light-dark(
+    oklch(0.21 calc(var(--base-neutral-chroma) * 1.2) var(--base-neutral-hue)),
+    oklch(0.95 calc(var(--base-neutral-chroma) * 0.35) var(--base-neutral-hue))
+  );
+  --ink-muted: light-dark(
+    oklch(0.46 calc(var(--base-neutral-chroma) * 1.3) var(--base-neutral-hue)),
+    oklch(0.74 var(--base-neutral-chroma) var(--base-neutral-hue))
+  );
+  --ink-subtle: light-dark(
+    oklch(0.52 calc(var(--base-neutral-chroma) * 1.3) var(--base-neutral-hue)),
+    oklch(0.66 var(--base-neutral-chroma) var(--base-neutral-hue))
+  );
+  --ink-disabled: light-dark(
+    oklch(0.64 var(--base-neutral-chroma) var(--base-neutral-hue)),
+    oklch(0.5 var(--base-neutral-chroma) var(--base-neutral-hue))
+  );
+
+  --edge-subtle: color-mix(in oklab, var(--ink) 8%, transparent);
+  --edge: color-mix(in oklab, var(--ink) 12%, transparent);
+  --edge-strong: color-mix(in oklab, var(--ink) 18%, transparent);
+  --control-edge: light-dark(
+    oklch(0.62 var(--base-neutral-chroma) var(--base-neutral-hue)),
+    oklch(0.54 var(--base-neutral-chroma) var(--base-neutral-hue))
+  );
+
+  --hover: color-mix(in oklab, var(--ink) 5%, transparent);
+  --pressed: color-mix(in oklab, var(--ink) 10%, transparent);
+
+  --action: var(--ink);
+  --action-label: var(--ground);
+  --action-hover: color-mix(in oklab, var(--action) 86%, var(--ground));
+  --action-pressed: color-mix(in oklab, var(--action) 76%, var(--ground));
+
+  --accent: light-dark(
+    oklch(0.5 var(--base-accent-chroma) var(--base-accent-hue)),
+    oklch(0.78 var(--base-accent-chroma) var(--base-accent-hue))
+  );
+
+  --bar: color-mix(in oklab, var(--ground) 88%, transparent);
+  --scrim: light-dark(
+    oklch(0.21 var(--base-neutral-chroma) var(--base-neutral-hue) / 0.24),
+    oklch(0.08 var(--base-neutral-chroma) var(--base-neutral-hue) / 0.64)
+  );
+  --shadow-color: light-dark(
+    oklch(0.21 calc(var(--base-neutral-chroma) * 1.2) var(--base-neutral-hue) / 0.07),
+    oklch(0.06 var(--base-neutral-chroma) var(--base-neutral-hue) / 0.4)
+  );
+}
+
+/* Layout roles and the compression table: desktop and tablet, then phone. */
+:root {
+  --section-space: 6rem;
+  --head-gap: 3rem;
+  --gutter: 1.5rem;
+  --header-height: 4rem;
+  --control-height: 2.5rem;
+  --hit-size: 2.75rem;
+
+  --size-display: 4.5rem;
+  --size-title: 2.25rem;
+  --size-heading: 1.5rem;
+  --size-lead: 1.25rem;
+}
+
+@media (width < 48rem) {
+  :root {
+    --section-space: 4rem;
+    --head-gap: 2rem;
+
+    --size-display: 2.75rem;
+    --size-title: 1.75rem;
+    --size-heading: 1.25rem;
+    --size-lead: 1.125rem;
+  }
 }
 
 @theme inline {
-  /* Drops the Tailwind palette, so a color utility exists only for a token. */
+  /* Each reset drops the Tailwind default, so a utility exists only for a token. */
   --color-*: initial;
   --color-ground: var(--ground);
+  --color-object: var(--object);
+  --color-well: var(--well);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-ink-disabled: var(--ink-disabled);
+  --color-edge-subtle: var(--edge-subtle);
+  --color-edge: var(--edge);
+  --color-edge-strong: var(--edge-strong);
+  --color-control-edge: var(--control-edge);
+  --color-hover: var(--hover);
+  --color-pressed: var(--pressed);
+  --color-action: var(--action);
+  --color-action-label: var(--action-label);
+  --color-action-hover: var(--action-hover);
+  --color-action-pressed: var(--action-pressed);
+  --color-accent: var(--accent);
+  --color-bar: var(--bar);
+  --color-scrim: var(--scrim);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-*: initial;
+  --font-sans: var(--base-font);
+
+  /* One preset per role: size, leading, tracking and weight travel together. */
+  --text-*: initial;
+  --text-display: var(--size-display);
+  --text-display--line-height: 1.06;
+  --text-display--letter-spacing: -0.04em;
+  --text-display--font-weight: 600;
+  --text-title: var(--size-title);
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 600;
+  --text-heading: var(--size-heading);
+  --text-heading--line-height: 1.25;
+  --text-heading--letter-spacing: -0.02em;
+  --text-heading--font-weight: 600;
+  --text-lead: var(--size-lead);
+  --text-lead--line-height: 1.55;
+  --text-lead--letter-spacing: -0.01em;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-body--letter-spacing: -0.006em;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.4;
+  --text-label--font-weight: 500;
+
+  --spacing: var(--base-space);
+  --spacing-gutter: var(--gutter);
+  --spacing-section: var(--section-space);
+  --spacing-head: var(--head-gap);
+  --spacing-header: var(--header-height);
+  --spacing-control: var(--control-height);
+  --spacing-hit: var(--hit-size);
+
+  --container-*: initial;
+  --container-page: var(--base-content-width);
+
+  --radius-*: initial;
+  --radius-inner: calc(var(--base-radius) * 0.6);
+  --radius-control: calc(var(--base-radius) * 0.8);
+  --radius-object: calc(var(--base-radius) * 1.4);
+
+  /* Three layers each (contact, key, ambient), lit from directly above. */
+  --shadow-*: initial;
+  --shadow-control:
+    0 1px 2px 0 var(--shadow-color), 0 2px 4px -1px var(--shadow-color),
+    0 8px 16px -5px var(--shadow-color);
+  --shadow-overlay:
+    0 1px 2px 0 var(--shadow-color), 0 14px 28px -9px var(--shadow-color),
+    0 56px 112px -37px var(--shadow-color);
+
+  --blur-*: initial;
+  --blur-bar: 12px;
+
+  --ease-*: initial;
+  --ease-standard: var(--base-ease);
+  --default-transition-duration: var(--base-duration);
+  --default-transition-timing-function: var(--base-ease);
 }

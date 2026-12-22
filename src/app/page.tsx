@@ -1,14 +1,16 @@
 import { site } from "@/lib/site";
 
 export default function HomePage() {
+  // Keeps the last two words together, so no word sits alone on a line.
+  const headline = site.name.replace(/ (?=\S+$)/, "\u00a0");
+
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-center px-6 py-24 sm:px-10">
-      <h1 className="max-w-[12ch] text-5xl leading-[1.04] font-semibold tracking-[-0.04em] text-balance sm:text-7xl">
-        {site.name}
-      </h1>
-      <p className="mt-6 max-w-[34ch] text-lg leading-7 text-pretty text-ink-muted sm:text-xl sm:leading-8">
-        {site.description}
-      </p>
+    <main
+      id="content"
+      className="mx-auto flex w-full max-w-[calc(var(--base-content-width)+var(--gutter)*2)] flex-1 flex-col justify-center px-gutter py-section"
+    >
+      <h1 className="max-w-[12ch] text-display text-balance">{headline}</h1>
+      <p className="mt-6 max-w-[34ch] text-lead text-pretty text-ink-muted">{site.description}</p>
     </main>
   );
 }

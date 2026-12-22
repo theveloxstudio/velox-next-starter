@@ -24,3 +24,19 @@ The command runs lint, the color token check, the type check and a production bu
 ## Colors
 
 Raw color values belong in `src/styles/tokens.css` and nowhere else. The check reads `src` and `public` and fails on hex values, color functions, named colors and Tailwind palette classes. To add a color, add a token there, map it in the `@theme` block and use the utility, for example `text-ink-muted`.
+
+## Design tokens
+
+`src/styles/tokens.css` is the token contract. Edit the base block at the top to change the neutral and accent colors, radius, spacing unit, font, content width and motion. Color roles, type presets, spacing, radius and shadows follow from it. The typeface itself is loaded in `src/app/layout.tsx`.
+
+## Navigation
+
+`src/lib/routes.ts` holds every header and footer link. A new link starts as `planned` and points to `#`. When its page exists, set it to `built` with the real path. The type check fails if that path has no page.
+
+## Release
+
+```sh
+npm run release-check
+```
+
+It fails while any link is planned, then runs the full check.

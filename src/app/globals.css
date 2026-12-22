@@ -1,9 +1,24 @@
 @import "tailwindcss" source("../");
 @import "../styles/tokens.css";
 
+/* Extends a small control to the minimum hit size without changing its box. */
+@utility hit-area {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - var(--hit-size)) / 2);
+  }
+}
+
 @layer base {
+  html {
+    scroll-padding-top: var(--header-height);
+  }
+
   body {
-    @apply bg-ground text-ink font-sans antialiased;
+    @apply flex min-h-dvh flex-col bg-ground font-sans text-body text-ink antialiased;
   }
 
   ::selection {
@@ -12,7 +27,17 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      transition-duration: 0s !important;
+      animation: none !important;
+    }
   }
 }
