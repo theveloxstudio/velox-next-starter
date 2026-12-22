@@ -1,0 +1,18 @@
+/* The only file that may hold raw color values. `npm run check` enforces it. */
+
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(oklch(0.99 0.002 255), oklch(0.165 0.008 255));
+  --ink: light-dark(oklch(0.21 0.014 255), oklch(0.95 0.004 255));
+  --ink-muted: light-dark(oklch(0.47 0.016 255), oklch(0.72 0.012 255));
+}
+
+@theme inline {
+  /* Drops the Tailwind palette, so a color utility exists only for a token. */
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
