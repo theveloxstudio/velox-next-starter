@@ -1,8 +1,8 @@
 {
   "name": "velox-next-starter",
-  "version": "0.1.0",
   "private": true,
   "type": "module",
+  "version": "0.1.0",
   "engines": {
     "node": "^22.13.0 || >=24.0.0"
   },
@@ -13,9 +13,10 @@
     "lint": "eslint . --max-warnings=0",
     "check:tokens": "node --test scripts/check-tokens.test.mjs && node scripts/check-tokens.mjs",
     "check:registry": "node --test scripts/registry.test.mjs && node scripts/registry.mjs",
+    "check:updates": "node --test scripts/check-updates.test.mjs && node scripts/check-updates.mjs",
     "check:install": "node scripts/registry.mjs && node scripts/check-install.mjs",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "npm run lint && npm run check:tokens && npm run check:registry && npm run typecheck && npm run build",
+    "check": "npm run lint && npm run check:tokens && npm run check:registry && npm run check:updates && npm run typecheck && npm run build",
     "check:browser": "node --test scripts/check-browser.test.mjs && npm run build && node scripts/check-browser.mjs",
     "release-check": "node --test scripts/release-check.test.mjs && node scripts/release-check.mjs && node scripts/registry.mjs --release && npm run check"
   },

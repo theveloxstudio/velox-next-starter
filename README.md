@@ -26,10 +26,14 @@ npm run start
 
 ## Make it yours
 
+Before your first change, run `git branch starter` on the files as you received them. [Updating](docs/updating.md) depends on it.
+
 1. [Re-theme it](docs/re-theming.md): name, mark, colors, typeface, radius and layout.
 2. [Add pages](docs/adding-a-page.md) and link them. Most header and footer links start without a page.
 3. [Add components](docs/adding-a-component.md), and remove the `fixture-note` example.
 4. Run `npm run release-check` before you launch.
+
+To take a newer release later without losing your changes, follow [docs/updating.md](docs/updating.md).
 
 If a coding agent works on the project, point it at [AGENTS.md](AGENTS.md).
 
@@ -39,7 +43,7 @@ If a coding agent works on the project, point it at [AGENTS.md](AGENTS.md).
 npm run check
 ```
 
-Runs lint, the raw color check, the component folder check, the type check and a production build. It stops at the first failure.
+Runs lint, the raw color check, the component folder check, the version and ownership check, the type check and a production build. It stops at the first failure.
 
 ## Check it in a browser
 
@@ -90,4 +94,5 @@ It fails while any header or footer link is `planned` or any example component m
 | `src/lib/site.ts` | the product name, short name and description |
 | `src/styles/tokens.css` | the token file: the only place for raw color values |
 | `scripts/` | the checks and the registry build |
+| `CHANGELOG.md` | what changed in each release of the starter |
 | `public/r/` | registry files written by `npm run build`, not committed |
