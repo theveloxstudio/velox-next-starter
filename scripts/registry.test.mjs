@@ -75,6 +75,18 @@ const defects = [
   ["an unregistered demo", { "src/components/library/index.ts": "" }, "index.ts does not import"],
 ];
 
+// An undocumented prop must be found however the props type is written.
+const propShapes = [
+  ["a Readonly wrapper", "export type SampleCardProps = Readonly<{ title: string; tone?: string }>;"],
+  ["a union", "export type SampleCardProps = { title: string } | { tone: string };"],
+  ["a local type", "type Own = { title: string; tone?: string };\nexport type SampleCardProps = Own;"],
+  ["a local base interface", "interface Own { tone?: string }\nexport interface SampleCardProps extends Own { title: string }"],
+];
+for (const [shape, declaration] of propShapes) {
+  const source = component.replace("export type SampleCardProps = { title: string };", declaration);
+  defects.push([`an undocumented prop in ${shape}`, { [`${folder}/sample-card.tsx`]: source }, 'prop "tone"']);
+}
+
 for (const [name, changes, expected] of defects) {
   test(`fails on ${name}`, () => {
     const problems = checkContract(project(changes)).join("\n");
