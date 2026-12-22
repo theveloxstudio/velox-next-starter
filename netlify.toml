@@ -1,0 +1,4 @@
+# The deploy runs the same gate as a developer: a failing check never ships.
+[build]
+  command = "npm run check"
+  publish = ".next"

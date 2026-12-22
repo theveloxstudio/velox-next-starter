@@ -1,0 +1,11 @@
+node_modules/
+.browser-check/
+.next/
+.netlify/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+!.env.example
+npm-debug.log*
+.DS_Store
+public/r/
