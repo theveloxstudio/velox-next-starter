@@ -206,6 +206,8 @@ export function checkProject(root) {
         .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name))),
     )
     .map((file) => file.split(path.sep).join("/"))
+    // The registry output is generated from src, which is scanned already.
+    .filter((file) => !file.startsWith("public/r/"))
     .sort();
 
   const violations = files.flatMap((file) =>

@@ -19,7 +19,7 @@ npm run dev
 npm run check
 ```
 
-The command runs lint, the color token check, the type check and a production build. It stops at the first failure. Netlify runs the same command on every deploy.
+The command runs lint, the color token check, the component registry check, the type check and a production build. It stops at the first failure. Netlify runs the same command on every deploy.
 
 ## Check it in a browser
 
@@ -47,9 +47,32 @@ Phone menus and other popovers are opened from the keyboard and checked the same
 
 It runs in Chromium with the light color scheme. Dark colors, other browsers, keyboard reach of controls taken out of the Tab order and pages that no link reaches under a dynamic route are not covered. It does not run on deploy, so run it before you merge.
 
+## Components
+
+Each component is one folder in `src/components/library`:
+
+| File | Holds |
+| --- | --- |
+| `<name>.tsx` | the source: exports the component and its `<Name>Props` type |
+| `demo.tsx` | the states shown at `/components/<name>` |
+| `README.md` | docs with Install, Props, States, Accessibility, Limits and Changelog |
+| `registry-item.json` | the [shadcn registry item](https://ui.shadcn.com/docs/registry/registry-item-json), with `meta.version` |
+
+Register the folder in `src/components/library/index.ts`. Installed files may import React, Next.js, each other and the pinned packages listed in `dependencies`.
+
+`npm run build` checks every folder and writes the installable files to `public/r/`. To prove they install into a new app and build there, run this with a network connection:
+
+```sh
+npm run check:install
+```
+
+It installs with the shadcn CLI and fails if a token class in a component produced no CSS. It does not run on deploy.
+
+An item with `"fixture": true` in `meta` is a throwaway, and the release check fails while one exists.
+
 ## Colors
 
-Raw color values belong in `src/styles/tokens.css` and nowhere else. The check reads `src` and `public` and fails on hex values, color functions, named colors and Tailwind palette classes. To add a color, add a token there, map it in the `@theme` block and use the utility, for example `text-ink-muted`.
+Raw color values belong in `src/styles/tokens.css` and nowhere else. The check reads `src` and `public` (except the generated `public/r`) and fails on hex values, color functions, named colors and Tailwind palette classes. To add a color, add a token there, map it in the `@theme` block and use the utility, for example `text-ink-muted`.
 
 ## Design tokens
 
@@ -65,4 +88,4 @@ Raw color values belong in `src/styles/tokens.css` and nowhere else. The check r
 npm run release-check
 ```
 
-It fails while any link is planned, then runs the full check.
+It fails while any link is planned or any fixture component exists, then runs the full check.

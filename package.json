@@ -8,14 +8,16 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/registry.mjs && next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "check:tokens": "node --test scripts/check-tokens.test.mjs && node scripts/check-tokens.mjs",
+    "check:registry": "node --test scripts/registry.test.mjs && node scripts/registry.mjs",
+    "check:install": "node scripts/registry.mjs && node scripts/check-install.mjs",
     "typecheck": "next typegen && tsc --noEmit",
-    "check": "npm run lint && npm run check:tokens && npm run typecheck && npm run build",
+    "check": "npm run lint && npm run check:tokens && npm run check:registry && npm run typecheck && npm run build",
     "check:browser": "node --test scripts/check-browser.test.mjs && npm run build && node scripts/check-browser.mjs",
-    "release-check": "node --test scripts/release-check.test.mjs && node scripts/release-check.mjs && npm run check"
+    "release-check": "node --test scripts/release-check.test.mjs && node scripts/release-check.mjs && node scripts/registry.mjs --release && npm run check"
   },
   "dependencies": {
     "geist": "1.9.2",
