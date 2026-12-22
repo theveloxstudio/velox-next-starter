@@ -104,7 +104,7 @@ The most specific path wins: `src/components/shell/brand.tsx` is yours although 
 | `README.md` | Yours | Your project's title and notes |
 | `public/` | Yours | Your static files |
 | `src/app/` | Yours | Your pages and the tab icon |
-| `src/lib/site.ts` | Yours | Product name and description |
+| `src/lib/site.ts` | Yours | Product name, description and address |
 | `src/components/shell/brand.tsx` | Yours | Mark and wordmark |
 | `src/components/library/` | Yours | Your components |
 | `.gitignore` | Shared | |
@@ -112,7 +112,6 @@ The most specific path wins: `src/components/shell/brand.tsx` is yours although 
 | `netlify.toml` | Shared | |
 | `next.config.ts` | Shared | |
 | `package.json` | Shared | |
-| `scripts/registry.mjs` | Shared | Your registry name and homepage |
 | `src/app/layout.tsx` | Shared | Typeface and page shell |
 | `src/app/globals.css` | Shared | |
 | `src/components/shell/` | Shared | Header, footer and menu |
