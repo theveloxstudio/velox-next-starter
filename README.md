@@ -21,6 +21,15 @@ npm run check
 
 The command runs lint, the color token check, the type check and a production build. It stops at the first failure. Netlify runs the same command on every deploy.
 
+## Check it in a browser
+
+```sh
+npx playwright install chromium
+npm run check:browser
+```
+
+The install is needed once. The command builds, serves and tests every route at 1920, 1440, 1024, 768, 390 and 320 pixels: horizontal overflow, overlapping text, a 16px screen gutter, 44px hit areas, visible keyboard focus, reduced motion, console errors and internal links. A failure names the route, width and element. Screenshots are written to `.browser-check/`.
+
 ## Colors
 
 Raw color values belong in `src/styles/tokens.css` and nowhere else. The check reads `src` and `public` and fails on hex values, color functions, named colors and Tailwind palette classes. To add a color, add a token there, map it in the `@theme` block and use the utility, for example `text-ink-muted`.
