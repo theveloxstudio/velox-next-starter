@@ -61,6 +61,7 @@ The command tests the checks themselves, builds, serves and then tests the route
 | Overflow | content or text goes past the side of the screen or of an open menu, or a wrapper cuts off text or a control |
 | Text overlap | two pieces of text cover each other |
 | Screen gutter | text or a filled or bordered box sits less than 16px from the side |
+| Header fit | the page header cuts text short, even with an ellipsis, or anything in one of its rows sticks out of that row |
 | Hit area | a control cannot be clicked across 44 by 44 pixels (links inside a sentence are exempt) |
 | Focus | a control looks the same with and without keyboard focus |
 | Reduced motion | anything still transitions, animates or scrolls smoothly when reduced motion is requested |

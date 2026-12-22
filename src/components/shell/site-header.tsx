@@ -14,13 +14,14 @@ export function SiteHeader() {
       >
         Skip to content
       </a>
-      <div className="mx-auto flex h-header w-full max-w-[calc(var(--base-content-width)+var(--gutter)*2)] items-center gap-6 px-gutter">
+      {/* Nothing in this row shrinks, so what does not fit fails check:browser instead of being clipped. */}
+      <div className="mx-auto flex h-header w-full max-w-[calc(var(--base-content-width)+var(--gutter)*2)] items-center gap-6 px-gutter *:shrink-0 max-md:gap-3">
         <Brand />
         <nav aria-label="Main" className="max-md:hidden">
           <ul className="flex items-center gap-1">
             {headerLinks.map((entry) => (
               <li key={entry.label}>
-                <RouteLink entry={entry} className={`${quietLink} h-9 px-3 text-small font-medium`} />
+                <RouteLink entry={entry} className={`${quietLink} h-9 px-3 text-small font-medium max-lg:px-2`} />
               </li>
             ))}
           </ul>

@@ -72,7 +72,21 @@ All of this is in `src/lib/routes.ts`:
 - To move one, move it between those lists.
 - To remove one, delete its entry and every place the lists use it.
 
-The header shows its links in one row from 768px wide, so run `npm run check:browser` after you add one there.
+### How many header links fit
+
+The header shows its links in one row from 768px wide. With the shipped name and buttons, five links the length of the shipped ones fit at 768px. A sixth does not, and long labels, a long name or long button labels leave room for fewer.
+
+Run `npm run check:browser` after any of these changes. It fails with `header fit` when the row no longer fits.
+
+To keep more links, show the phone menu up to 1024px instead. Make these three changes:
+
+| File | Replace | With |
+| --- | --- | --- |
+| `src/components/shell/site-header.tsx` | `className="max-md:hidden"` on the `nav` | `className="max-lg:hidden"` |
+| `src/components/shell/site-header.tsx` | `grid max-md:hidden` | `grid max-lg:hidden` |
+| `src/components/shell/mobile-menu.tsx` | `md:hidden` | `lg:hidden` |
+
+### Change the header buttons
 
 `headerActions` holds the two header buttons. To drop the "Sign in" button, delete `secondary` from `headerActions`, delete the `signIn` entry, and remove the two places that render it: its wrapper `div` in `src/components/shell/site-header.tsx` and its `RouteLink` in `src/components/shell/mobile-menu.tsx`. Then remove `secondaryButton` from the `./styles` import in both files, or lint fails.
 

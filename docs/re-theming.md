@@ -12,7 +12,7 @@ Most of the look comes from `src/styles/tokens.css`. The name, the mark and the 
 | Package name | `package.json`, then run `npm install` so `package-lock.json` matches |
 | Project title | `README.md` |
 
-`name` is also the home page headline and the page title. `shortName` is the wordmark, so keep it short enough for a 320px screen.
+`name` is also the home page headline and the page title. `shortName` is the wordmark, which is never cut short. On a 320px screen, beside the shipped header button, its text has 68px: "Acme Co" fits and "Northwind" does not.
 
 If you publish the component registry, also set your own `name` and `homepage` in the `buildRegistry` function in `scripts/registry.mjs`.
 
@@ -85,7 +85,7 @@ const brandFont = localFont({ src: "./fonts/brand.woff2", variable: "--font-bran
 
 For hosted fonts and other options, read `node_modules/next/dist/docs/app/getting-started/fonts.md`, which is there after `npm ci`.
 
-A wider typeface or a longer name can push the home headline into the side margin on a small phone. `npm run check:browser` reports it. Shorten the name or edit the headline in `src/app/page.tsx`.
+A wider typeface or a longer name can push the header or the home headline into the side margin on a small phone. `npm run check:browser` reports it. Shorten `shortName` or the button label for the header, and `name` or the headline in `src/app/page.tsx` for the home page.
 
 ## Light or dark only
 
