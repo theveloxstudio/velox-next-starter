@@ -32,7 +32,7 @@ export default async function ComponentPage({ params }: PageProps<"/components/[
       <h1 className="mt-6 text-title text-balance">{item.title}</h1>
       <p className="mt-3 max-w-[48ch] text-lead text-pretty text-ink-muted">{item.description}</p>
 
-      <div className="mt-head flex justify-center rounded-object border border-edge-subtle bg-well px-4 py-8 md:px-12 md:py-16">
+      <div className="mt-head flex justify-center rounded-object border border-edge-subtle bg-well px-4 py-8 dark:bg-ground md:px-12 md:py-16">
         <Demo />
       </div>
 

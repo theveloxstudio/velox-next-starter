@@ -33,30 +33,53 @@ export const componentNames = (root) =>
 const isExported = (node) =>
   ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
 
-// The component's own props. Inherited element props are not listed one by one.
+// These keep the members of the type they wrap.
+const WRAPPERS = new Set(["Partial", "Readonly", "Required"]);
+
+// The component's own props: literal members and types declared in the same file.
+// Imported and inherited element types are not listed one by one.
 function readExports(source, pascal) {
   const file = ts.createSourceFile("component.tsx", source, ts.ScriptTarget.Latest, true);
-  let hasComponent = false;
-  let props = null;
+  const declared = new Map(
+    file.statements
+      .filter((node) => ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node))
+      .map((node) => [node.name.text, node]),
+  );
+  const props = new Set();
+  const seen = new Set();
 
   const collect = (node) => {
-    if (ts.isPropertySignature(node)) props.push(node.name.getText().replace(/['"]/g, ""));
-    else if (ts.isTypeLiteralNode(node) || ts.isIntersectionTypeNode(node)) ts.forEachChild(node, collect);
+    if (ts.isPropertySignature(node)) props.add(node.name.getText().replace(/['"]/g, ""));
+    else if (ts.isTypeAliasDeclaration(node)) collect(node.type);
+    else if (ts.isInterfaceDeclaration(node)) {
+      node.members.forEach(collect);
+      node.heritageClauses?.forEach((clause) => clause.types.forEach(collect));
+    } else if (ts.isTypeReferenceNode(node) || ts.isExpressionWithTypeArguments(node)) {
+      const name = (node.typeName ?? node.expression).getText();
+      if (WRAPPERS.has(name)) node.typeArguments?.forEach(collect);
+      else if (declared.has(name) && !seen.has(name)) {
+        seen.add(name);
+        collect(declared.get(name));
+      }
+    } else if (
+      ts.isTypeLiteralNode(node) ||
+      ts.isIntersectionTypeNode(node) ||
+      ts.isUnionTypeNode(node) ||
+      ts.isParenthesizedTypeNode(node)
+    ) {
+      ts.forEachChild(node, collect);
+    }
   };
 
-  for (const node of file.statements) {
-    if (!isExported(node)) continue;
-    if (ts.isFunctionDeclaration(node) && node.name?.text === pascal) hasComponent = true;
-    if (ts.isTypeAliasDeclaration(node) && node.name.text === `${pascal}Props`) {
-      props = [];
-      collect(node.type);
-    }
-    if (ts.isInterfaceDeclaration(node) && node.name.text === `${pascal}Props`) {
-      props = [];
-      node.members.forEach(collect);
-    }
-  }
-  return { hasComponent, props };
+  const exported = file.statements.filter(isExported);
+  const propsType = declared.get(`${pascal}Props`);
+  const hasProps = exported.includes(propsType);
+  if (hasProps) collect(propsType);
+
+  return {
+    hasComponent: exported.some((node) => ts.isFunctionDeclaration(node) && node.name?.text === pascal),
+    props: hasProps ? [...props] : null,
+  };
 }
 
 // An installed file may only import what the buyer's app will also have.
