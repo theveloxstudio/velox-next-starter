@@ -3,7 +3,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import ts from "typescript";
+
+import { loadTs } from "./load-ts.mjs";
 
 const ROUTE_MAP = "src/lib/routes.ts";
 
@@ -13,15 +14,7 @@ export function findPlanned(routes) {
     .map((entry) => entry.label);
 }
 
-// Transpiled here so the check runs on every supported Node version.
-export async function loadRoutes(source) {
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-  });
-  const url = `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`;
-  const { routes } = await import(url);
-  return routes;
-}
+export const loadRoutes = async (source) => (await loadTs(source)).routes;
 
 async function main() {
   const routes = await loadRoutes(readFileSync(path.join(process.cwd(), ROUTE_MAP), "utf8"));

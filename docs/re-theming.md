@@ -6,7 +6,7 @@ Most of the look comes from `src/styles/tokens.css`. The name, the mark and the 
 
 | Change | File |
 | --- | --- |
-| Product name, wordmark text and description | `src/lib/site.ts` |
+| Product name, wordmark text, description and public address | `src/lib/site.ts` |
 | Mark beside the wordmark (the `svg`) | `src/components/shell/brand.tsx` |
 | Browser tab icon | `src/app/icon.svg` |
 | Package name | `package.json`, then run `npm install` so `package-lock.json` matches |
@@ -14,7 +14,7 @@ Most of the look comes from `src/styles/tokens.css`. The name, the mark and the 
 
 `name` is also the home page headline and the page title. `shortName` is the wordmark, which is never cut short. On a 320px screen, beside the shipped header button, its text has 68px: "Acme Co" fits and "Northwind" does not.
 
-If you publish the component registry, also set your own `name` and `homepage` in the `buildRegistry` function in `scripts/registry.mjs`.
+Every deploy publishes the component registry, and its index at `/r/registry.json` carries `name` and `url` as its name and homepage. `url` ships as `https://example.com`, so set it to your own address. The token item keeps the name `velox-tokens`.
 
 ## Base tokens
 

@@ -92,7 +92,7 @@ It fails while any header or footer link is `planned` or any example component m
 | `src/components/shell/` | header, footer, phone menu, wordmark and shared link and button styles |
 | `src/components/library/` | one folder per installable component |
 | `src/lib/routes.ts` | every header and footer link |
-| `src/lib/site.ts` | the product name, short name and description |
+| `src/lib/site.ts` | the product name, short name, description and public address |
 | `src/styles/tokens.css` | the token file: the only place for raw color values |
 | `scripts/` | the checks and the registry build |
 | `CHANGELOG.md` | what changed in each release of the starter |

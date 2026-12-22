@@ -6,7 +6,7 @@ import path from "node:path";
 import { after, test } from "node:test";
 
 import { tokenClasses } from "./check-install.mjs";
-import { buildRegistry, checkContract, findFixtures } from "./registry.mjs";
+import { buildRegistry, checkContract, checkSite, findFixtures } from "./registry.mjs";
 
 const folder = "src/components/library/sample-card";
 const item = {
@@ -27,7 +27,11 @@ const readme = ["Install", "Props", "States", "Accessibility", "Limits", "Change
   .map((heading) => `## ${heading}\n\n${{ Props: "| `title` | `string` |", Changelog: "- 0.1.0" }[heading] ?? "Text."}\n`)
   .join("\n");
 
+const siteModule = (site) => `export const site = ${JSON.stringify(site)} as const;\n`;
+const site = { name: "Acme", url: "https://acme.example" };
+
 const valid = {
+  "src/lib/site.ts": siteModule(site),
   "src/styles/tokens.css": ":root {}\n",
   "src/components/library/index.ts": 'import "./sample-card/demo";\nimport "./sample-card/registry-item.json";\n',
   [`${folder}/sample-card.tsx`]: component,
@@ -94,17 +98,42 @@ for (const [name, changes, expected] of defects) {
   });
 }
 
-test("builds installable items with their content and drops removed ones", () => {
+test("builds installable items with their content and drops removed ones", async () => {
   const root = project();
   mkdirSync(path.join(root, "public/r"), { recursive: true });
   writeFileSync(path.join(root, "public/r/removed.json"), "{}");
 
-  assert.deepEqual(buildRegistry(root), ["velox-tokens", "sample-card"]);
+  assert.deepEqual(await buildRegistry(root), ["velox-tokens", "sample-card"]);
   const built = JSON.parse(readFileSync(path.join(root, "public/r/sample-card.json"), "utf8"));
   assert.equal(built.files[0].content, component);
   assert.equal(built.files[0].target, "@components/library/sample-card/sample-card.tsx");
   assert.equal(existsSync(path.join(root, "public/r/removed.json")), false);
 });
+
+test("names the registry after the site, not the starter", async () => {
+  const root = project();
+  assert.deepEqual(await checkSite(root), []);
+  await buildRegistry(root);
+  const index = JSON.parse(readFileSync(path.join(root, "public/r/registry.json"), "utf8"));
+  assert.equal(index.name, site.name);
+  assert.equal(index.homepage, site.url);
+});
+
+const siteDefects = [
+  ["a missing name", siteModule({ url: site.url }), 'has no "name"'],
+  ["a blank name", siteModule({ ...site, name: " " }), 'has no "name"'],
+  ["a missing address", siteModule({ name: site.name }), 'needs "url"'],
+  ["an address without a scheme", siteModule({ ...site, url: "acme.example" }), 'needs "url"'],
+  ["an address that is not a web page", siteModule({ ...site, url: "mailto:a@acme.example" }), 'needs "url"'],
+  ["a runtime import", `import "./routes";\n${siteModule(site)}`, "type imports only"],
+];
+
+for (const [name, source, expected] of siteDefects) {
+  test(`fails on a site with ${name}`, async () => {
+    const problems = (await checkSite(project({ "src/lib/site.ts": source }))).join("\n");
+    assert.ok(problems.includes(expected), `expected "${expected}" in:\n${problems}`);
+  });
+}
 
 test("reports fixtures so a release can refuse them", () => {
   assert.deepEqual(findFixtures(project()), []);

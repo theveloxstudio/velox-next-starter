@@ -6,10 +6,13 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 
+import { loadTs } from "./load-ts.mjs";
+
 export const LIBRARY = "src/components/library";
 export const OUTPUT = "public/r";
 export const TOKENS_ITEM = "velox-tokens";
 const TOKEN_FILE = "src/styles/tokens.css";
+const SITE_FILE = "src/lib/site.ts";
 const SCHEMAS = "https://ui.shadcn.com/schema";
 
 const REQUIRED_FILES = ["demo.tsx", "README.md", "registry-item.json"];
@@ -186,6 +189,26 @@ export function checkContract(root) {
 const readItem = (root, name) =>
   JSON.parse(readFileSync(path.join(root, LIBRARY, name, "registry-item.json"), "utf8"));
 
+const loadSite = async (root) => (await loadTs(readFileSync(path.join(root, SITE_FILE), "utf8"))).site;
+
+const isWebAddress = (value) => URL.canParse(value) && /^https?:$/.test(new URL(value).protocol);
+
+// The registry publishes these two, and shadcn rejects an index without them.
+export async function checkSite(root) {
+  let site;
+  try {
+    site = await loadSite(root);
+  } catch (error) {
+    // Node names the whole data URL the file was loaded from, which helps nobody.
+    const reason = error.message.split(' from "data:')[0];
+    return [`${SITE_FILE} did not load (it takes type imports only): ${reason}`];
+  }
+  const problems = [];
+  if (!site?.name?.trim()) problems.push(`${SITE_FILE} has no "name"`);
+  if (!isWebAddress(site?.url)) problems.push(`${SITE_FILE} needs "url" as an http or https address`);
+  return problems;
+}
+
 // Fixtures prove the path and never reach a release.
 export const findFixtures = (root) => componentNames(root).filter((name) => readItem(root, name).meta?.fixture);
 
@@ -220,7 +243,8 @@ function componentItem(root, name) {
   };
 }
 
-export function buildRegistry(root) {
+export async function buildRegistry(root) {
+  const { name, url } = await loadSite(root);
   const items = [tokensItem(root), ...componentNames(root).map((name) => componentItem(root, name))];
   const output = path.join(root, OUTPUT);
   // Cleared first, so a removed component leaves no installable file behind.
@@ -231,8 +255,8 @@ export function buildRegistry(root) {
   for (const item of items) write(`${item.name}.json`, { $schema: `${SCHEMAS}/registry-item.json`, ...item });
   write("registry.json", {
     $schema: `${SCHEMAS}/registry.json`,
-    name: "velox",
-    homepage: "https://theveloxstudio.com",
+    name,
+    homepage: url,
     // `$schema` belongs to a whole file, so it is dropped from each indexed item.
     items: items.map(({ files, ...item }) => ({
       ...item,
@@ -245,9 +269,9 @@ export function buildRegistry(root) {
 
 const count = (total, noun) => `${total} ${noun}${total === 1 ? "" : "s"}`;
 
-function main(release) {
+async function main(release) {
   const root = process.cwd();
-  const problems = checkContract(root);
+  const problems = [...(await checkSite(root)), ...checkContract(root)];
   if (problems.length > 0) {
     process.stderr.write(`registry: ${count(problems.length, "problem")}\n  ${problems.join("\n  ")}\n`);
     process.exitCode = 1;
@@ -263,8 +287,8 @@ function main(release) {
     return;
   }
 
-  const names = buildRegistry(root);
+  const names = await buildRegistry(root);
   process.stdout.write(`registry: ${count(names.length, "item")} written to ${OUTPUT}/.\n`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main(process.argv.includes("--release"));
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await main(process.argv.includes("--release"));
