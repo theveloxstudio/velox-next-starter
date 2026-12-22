@@ -19,4 +19,9 @@ export default defineConfig([
     files: ["**/*.mjs"],
     languageOptions: { globals: globals.node },
   },
+  {
+    // These functions run inside the page under test.
+    files: ["scripts/browser-audit.mjs"],
+    languageOptions: { globals: globals.browser },
+  },
 ]);

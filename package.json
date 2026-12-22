@@ -14,6 +14,7 @@
     "check:tokens": "node --test scripts/check-tokens.test.mjs && node scripts/check-tokens.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run lint && npm run check:tokens && npm run typecheck && npm run build",
+    "check:browser": "node --test scripts/check-browser.test.mjs && npm run build && node scripts/check-browser.mjs",
     "release-check": "node --test scripts/release-check.test.mjs && node scripts/release-check.mjs && npm run check"
   },
   "dependencies": {
