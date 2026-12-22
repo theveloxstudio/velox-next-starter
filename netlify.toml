@@ -2,3 +2,8 @@
 [build]
   command = "npm run check"
   publish = ".next"
+
+# Turns the .next output into pages and server functions. Without it the deploy
+# reports success and every URL returns the Netlify 404 page.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
