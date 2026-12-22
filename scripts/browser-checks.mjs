@@ -6,6 +6,7 @@ import {
   findMotion,
   focusedElement,
   hasElement,
+  iconUrl,
   installHelpers,
   nextStop,
   popoverIds,
@@ -99,6 +100,14 @@ async function checkPopovers(page, fail, screenshot) {
   return links;
 }
 
+// Headless Chromium never requests the icon, so its 404 reaches no console here.
+async function checkIcon(page, fail) {
+  const url = await page.evaluate(iconUrl);
+  const response = await fetch(url);
+  await response.body?.cancel();
+  if (!response.ok) fail("broken link", "page icon", `status ${response.status} (${new URL(url).pathname})`);
+}
+
 // `screenshot` is a path without extension; leave it out to save no images.
 export async function checkPage(browser, url, width, screenshot) {
   const context = await browser.newContext({ viewport: { width, height: HEIGHT }, reducedMotion: "reduce" });
@@ -123,6 +132,7 @@ export async function checkPage(browser, url, width, screenshot) {
     } else {
       await page.evaluate(settle);
       if (screenshot) await page.screenshot({ path: `${screenshot}.png`, fullPage: true, animations: "disabled" });
+      await checkIcon(page, fail);
       links.push(...(await auditState(page, "body", fail)));
       await walkFocus(page, fail);
       links.push(...(await checkPopovers(page, fail, screenshot)));

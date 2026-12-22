@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Replace with the product mark. System colors follow the browser theme. -->
+  <style>:root { color-scheme: light dark; } path { fill: CanvasText; }</style>
+  <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 6 5 9 5-9h-3l-2 4-2-4H7Z" />
+</svg>

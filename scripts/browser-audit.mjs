@@ -43,8 +43,8 @@ export function auditLayout({ scope, gutter, hitSize }) {
     return box.width > 1 && box.height > 1 && box.bottom + window.scrollY > 0;
   };
 
-  // Ancestors that scroll or cut off their content on purpose. The page itself
-  // and floating panels do not count: content that leaves them is a defect.
+  // Ancestors that scroll or clip sideways, nearest first. The page itself and
+  // floating panels do not count: content that leaves them is a defect.
   const clippers = (from) => {
     const list = [];
     for (let node = from; node && node !== document.body; node = node.parentElement) {
@@ -55,6 +55,31 @@ export function auditLayout({ scope, gutter, hitSize }) {
   };
   // A box is cut by its ancestors; text is also cut by the element that holds it.
   const clipped = (element) => clippers(element.parentElement).length > 0;
+  const scrolls = (frame) => /auto|scroll/.test(getComputedStyle(frame).overflowX) && frame.scrollWidth > frame.clientWidth;
+  const exceeds = (box, frame) => {
+    const edge = frame.getBoundingClientRect();
+    return box.left < edge.left - 0.5 || box.right > edge.right + 0.5;
+  };
+  // Inside a scroller or cut by a frame, a box sets its own distance to the screen.
+  const framed = (box, from) => clippers(from).some((frame) => scrolls(frame) || exceeds(box, frame));
+  const truncates = (element) => {
+    const style = getComputedStyle(element);
+    return style.textOverflow === "ellipsis" || style.webkitLineClamp !== "none";
+  };
+  // The frame that hides part of a box for good: the reader cannot scroll to it
+  // and no ellipsis says there is more. Decoration may be cut.
+  const cutBy = (box, from) => {
+    if (from.closest("[aria-hidden=true], [inert]")) return null;
+    let { left, right } = box;
+    for (const frame of clippers(from)) {
+      if (!exceeds({ left, right }, frame)) continue;
+      if (!scrolls(frame)) return truncates(frame) || truncates(from) ? null : frame;
+      const edge = frame.getBoundingClientRect();
+      left = Math.max(left, edge.left);
+      right = Math.min(right, edge.right);
+    }
+    return null;
+  };
   const leavesScreen = (box) => box.right > width + 0.5 || box.left < -0.5;
   const span = (box) => `spans ${Math.round(box.left)} to ${Math.round(box.right)} of ${width}`;
 
@@ -83,11 +108,14 @@ export function auditLayout({ scope, gutter, hitSize }) {
     const size = parseFloat(getComputedStyle(element).fontSize);
     const frames = clippers(element).map((frame) => frame.getBoundingClientRect());
     for (const rect of range.getClientRects()) {
+      const frame = rect.width > 1 && cutBy(rect, element);
+      if (frame) report("overflow", element, `text cut off by ${describe(frame)}`);
       // Trimmed to the font size, so tight leading does not count as a collision.
       const inset = Math.max(0, (rect.height - size) / 2);
       const line = {
         node,
         element,
+        framed: framed(rect, element),
         left: Math.max(rect.left, ...frames.map((frame) => frame.left)),
         right: Math.min(rect.right, ...frames.map((frame) => frame.right)),
         top: Math.max(rect.top + inset, ...frames.map((frame) => frame.top)),
@@ -127,8 +155,8 @@ export function auditLayout({ scope, gutter, hitSize }) {
       const { left, right } = element.getBoundingClientRect();
       return { element, left, right };
     });
-  const text = lines.filter((line) => clippers(line.element).length === 0);
-  const boxes = painted.filter((box) => !clipped(box.element));
+  const text = lines.filter((line) => !line.framed);
+  const boxes = painted.filter((box) => !framed(box, box.element.parentElement));
   for (const { element, left, right } of [...text, ...boxes]) {
     const space = Math.min(left, width - right);
     if (space >= -0.5 && space < gutter - 0.5) {
@@ -142,10 +170,39 @@ export function auditLayout({ scope, gutter, hitSize }) {
         "a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=tab], [role=menuitem], [role=checkbox], [role=radio], [role=switch]",
       ) && !element.matches(":disabled") && !element.closest("[inert]"),
   );
-  // One pixel in from each edge: a box on a half pixel loses its last row to snapping.
-  const reach = hitSize / 2 - 1;
-  // Edge midpoints, because rounded corners are not part of a hit area.
-  const points = [[0, 0], [-reach, 0], [reach, 0], [0, -reach], [0, reach]];
+  for (const control of controls) {
+    const frame = cutBy(control.getBoundingClientRect(), control.parentElement);
+    if (frame) report("overflow", control, `cut off by ${describe(frame)}`);
+  }
+  const owns = (targets, hit) => targets.some((own) => own.contains(hit));
+  // Size: bisects to where the hit area ends on each side of the box center,
+  // along both center lines, because rounded corners are not part of it. It
+  // reads the whole stack, so a neighbor cannot take the shared edge pixel.
+  // Chromium hit-tests a point as a one pixel square, so the run is one pixel
+  // longer than the target.
+  const largeEnough = (targets, x, y) =>
+    [[1, 0], [0, 1]].every(([dx, dy]) => {
+      const hits = (distance) =>
+        document.elementsFromPoint(x + dx * distance, y + dy * distance).some((hit) => owns(targets, hit));
+      const reach = (direction) => {
+        let inside = 0;
+        let outside = hitSize + 1;
+        if (hits(direction * outside)) return outside;
+        while (outside - inside > 1 / 64) {
+          const middle = (inside + outside) / 2;
+          if (hits(direction * middle)) inside = middle;
+          else outside = middle;
+        }
+        return inside;
+      };
+      return hits(0) && reach(-1) + reach(1) >= hitSize + 1 - 0.25;
+    });
+  // Coverage: nothing lies on top of the area. One pixel in from each edge,
+  // because a box on a half pixel loses its last row to snapping.
+  const near = hitSize / 2 - 1;
+  const points = [[0, 0], [-near, 0], [near, 0], [0, -near], [0, near]];
+  const uncovered = (targets, x, y) =>
+    points.every(([dx, dy]) => owns(targets, document.elementFromPoint(x + dx, y + dy)));
   for (const control of controls) {
     const inSentence =
       getComputedStyle(control).display === "inline" &&
@@ -157,10 +214,9 @@ export function auditLayout({ scope, gutter, hitSize }) {
     const reachable = targets.some((target) => {
       target.scrollIntoView({ block: "center", behavior: "instant" });
       const box = target.getBoundingClientRect();
-      return points.every(([dx, dy]) => {
-        const hit = document.elementFromPoint(box.left + box.width / 2 + dx, box.top + box.height / 2 + dy);
-        return targets.some((own) => own.contains(hit));
-      });
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      return largeEnough(targets, x, y) && uncovered(targets, x, y);
     });
     if (!reachable) {
       const box = control.getBoundingClientRect();
@@ -232,6 +288,9 @@ export function popoverIds() {
   );
   return [...new Set(triggers.map((button) => button.getAttribute("popovertarget")))];
 }
+
+// A real browser asks for /favicon.ico when a page names no icon.
+export const iconUrl = () => document.querySelector("link[rel~=icon]")?.href ?? new URL("/favicon.ico", location.href).href;
 
 export function collectLinks() {
   return [...document.querySelectorAll("a[href]")].map((link) => ({
