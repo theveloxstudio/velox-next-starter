@@ -1,0 +1,10 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fixture-note",
+  "type": "registry:component",
+  "title": "Fixture note",
+  "description": "A titled note. A throwaway that proves the registry path.",
+  "files": [{ "path": "fixture-note.tsx", "type": "registry:component" }],
+  "docs": "Needs the Velox token contract. Add velox-tokens.json, then import src/styles/velox-tokens.css after tailwindcss in your global stylesheet.",
+  "meta": { "version": "0.1.0", "fixture": true }
+}
