@@ -83,6 +83,9 @@ export function auditLayout({ scope, gutter, hitSize }) {
   const leavesScreen = (box) => box.right > width + 0.5 || box.left < -0.5;
   const span = (box) => `spans ${Math.round(box.left)} to ${Math.round(box.right)} of ${width}`;
 
+  // The page's own header, not a header inside its content.
+  const banner = "header:not(:is(article, aside, main, nav, section) header)";
+
   const elements = [root, ...root.querySelectorAll("*")].filter(
     (element) => !element.closest("svg *") && shown(element),
   );
@@ -110,6 +113,10 @@ export function auditLayout({ scope, gutter, hitSize }) {
     for (const rect of range.getClientRects()) {
       const frame = rect.width > 1 && cutBy(rect, element);
       if (frame) report("overflow", element, `text cut off by ${describe(frame)}`);
+      // A header has to fit, so an ellipsis does not excuse it there.
+      if (element.closest(banner) && clippers(element).some((box) => truncates(box) && exceeds(rect, box))) {
+        report("header fit", element, "text cut short");
+      }
       // Trimmed to the font size, so tight leading does not count as a collision.
       const inset = Math.max(0, (rect.height - size) / 2);
       const line = {
@@ -141,6 +148,26 @@ export function auditLayout({ scope, gutter, hitSize }) {
       if (a.node !== b.node && x > 1 && y > 1) report("text overlap", a.element, `covers ${describe(b.element)}`);
     }
   });
+
+  // Nothing in a header row may reach into the row's padding or out of its cell,
+  // which the screen gutter check allows down to its 16px floor.
+  for (const row of elements) {
+    if (!row.closest(banner) || row.closest("[popover], dialog")) continue;
+    const style = getComputedStyle(row);
+    if (!/flex|grid/.test(style.display) || scrolls(row)) continue;
+    const box = row.getBoundingClientRect();
+    const start = box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+    const end = box.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+    for (const child of row.children) {
+      const { position, marginLeft, marginRight } = getComputedStyle(child);
+      if (position === "absolute" || position === "fixed" || !shown(child)) continue;
+      const rect = child.getBoundingClientRect();
+      const before = start - (rect.left - parseFloat(marginLeft));
+      const after = rect.right + parseFloat(marginRight) - end;
+      const spill = Math.max(before, after);
+      if (spill > 0.5) report("header fit", child, `sticks ${Math.ceil(spill)}px out of its row`);
+    }
+  }
 
   const painted = elements
     .filter((element) => {

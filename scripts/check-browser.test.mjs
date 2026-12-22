@@ -17,12 +17,19 @@ const page = (body, style = "") => `<!doctype html><html lang="en">
 </style>
 <body>${body}</body></html>`;
 
+// A header row with the starter's 24px gutter, spanning the screen.
+const header = (content, style = "") =>
+  `<header><div style="display:flex;align-items:center;margin:0 -24px;padding:0 24px;${style}">${content}</div></header>`;
+
 const menu = (content) => `<button popovertarget="menu">Menu</button><div id="menu" popover>${content}</div>`;
 
 // Patterns that look like defects and are not: a parked skip link, screen reader
 // text, a code block that scrolls sideways, an ellipsis, cut decoration, a checkbox
-// inside its label, abutting targets and a small control with a 44px hit area.
-const clean = `<a href="#start" style="position:fixed;top:8px;left:24px;transform:translateY(-200%)" onfocus="this.style.transform='none'" onblur="this.style.transform='translateY(-200%)'">Skip</a>
+// inside its label, abutting targets, a small control with a 44px hit area, a
+// header row with auto and negative margins, and an ellipsis in a content header.
+const clean = `${header('<a href="/" style="margin-left:-12px;padding:0 12px">Brand</a><button style="margin-left:auto">Start</button><span style="position:absolute;right:0;width:8px;height:8px"></span>')}
+  <article><header style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">A post title far too long for a phone, so it ends in an ellipsis on purpose</header></article>
+  <a href="#start" style="position:fixed;top:8px;left:24px;transform:translateY(-200%)" onfocus="this.style.transform='none'" onblur="this.style.transform='translateY(-200%)'">Skip</a>
   <span style="position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap">For screen readers</span>
   <pre style="overflow-x:auto">const aLineOfCode = "that is much wider than a phone screen and scrolls inside its own box";</pre>
   <h1 id="start">Title</h1><p>Read <a href="/" style="display:inline;min-height:0;min-width:0">the guide</a> first.</p>
@@ -45,6 +52,9 @@ const planted = [
   ["text near the edge", "screen gutter", page("<p>Edge</p>", "body { padding: 4px; }")],
   ["text near the edge inside a clipping wrapper", "screen gutter", page('<div style="overflow:hidden"><p>Edge</p></div>', "body { padding: 4px; }")],
   ["text near the edge inside an idle scroller", "screen gutter", page('<div style="overflow-x:auto"><p>Edge</p></div>', "body { padding: 4px; }")],
+  ["a header wordmark ending in an ellipsis", "header fit", page(header('<a href="/" style="display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">A product name much too long for the room it has</a><button style="flex-shrink:0;margin-left:auto">Start</button>'))],
+  ["a header button 7px into the gutter", "header fit", page(header('<button style="flex-shrink:0;width:349px">Start</button>'))],
+  ["a header button wider than its cell", "header fit", page(header('<div style="display:grid;grid-template-columns:100px"><button style="width:107px">Start</button></div>'))],
   ["stacked text", "text overlap", page('<p>First line</p><p style="margin-top:-38px">Second line</p>')],
   ["a shadowed button with no ring", "focus not visible", page("<button>Go</button>", "button { box-shadow: 0 1px 2px gray; } button:focus-visible { outline: none; }")],
   ["a menu link with no ring", "focus not visible", page(menu('<a href="/">Home</a>'), "[popover] a:focus-visible { outline: none; }")],
