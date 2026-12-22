@@ -4,14 +4,34 @@ A Next.js foundation that checks every change before it ships.
 
 Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4.
 
-## Run it
+It includes a header with a phone menu, a footer, one route map for every link, a token file for color, type, spacing and motion, light and dark color schemes, and a folder format for components that install with the shadcn CLI. It does not include a finished brand design, authentication, payments or a CMS.
 
-Requires Node.js 22.13 or newer. `.nvmrc` selects Node 24.
+## Install and run
+
+Requires Node.js 22.13 or a later 22 release, or Node.js 24 or newer. `.nvmrc` selects Node 24. npm stops the install on any other version.
 
 ```sh
 npm ci
 npm run dev
 ```
+
+Open the address the terminal prints, usually `http://localhost:3000`.
+
+To serve a production build:
+
+```sh
+npm run build
+npm run start
+```
+
+## Make it yours
+
+1. [Re-theme it](docs/re-theming.md): name, mark, colors, typeface, radius and layout.
+2. [Add pages](docs/adding-a-page.md) and link them. Most header and footer links start without a page.
+3. [Add components](docs/adding-a-component.md), and remove the `fixture-note` example.
+4. Run `npm run release-check` before you launch.
+
+If a coding agent works on the project, point it at [AGENTS.md](AGENTS.md).
 
 ## Check it
 
@@ -19,7 +39,7 @@ npm run dev
 npm run check
 ```
 
-The command runs lint, the color token check, the component registry check, the type check and a production build. It stops at the first failure. Netlify runs the same command on every deploy.
+Runs lint, the raw color check, the component folder check, the type check and a production build. It stops at the first failure.
 
 ## Check it in a browser
 
@@ -30,7 +50,7 @@ npm run check:browser
 
 The install is needed once. On Linux or in a Codespace, add `--with-deps`.
 
-The command tests the checks themselves, builds, serves and then tests every route at 1920, 1440, 1024, 768, 390 and 320 pixels:
+The command tests the checks themselves, builds, serves and then tests the routes at 1920, 1440, 1024, 768, 390 and 320 pixels:
 
 | Check | Fails when |
 | --- | --- |
@@ -45,42 +65,7 @@ The command tests the checks themselves, builds, serves and then tests every rou
 
 Phone menus and other popovers are opened from the keyboard and checked the same way. A failure names the route, widths and element. Screenshots are written to `.browser-check/`.
 
-It runs in Chromium with the light color scheme. Dark colors, other browsers, keyboard reach of controls taken out of the Tab order and pages that no link reaches under a dynamic route are not covered. It does not run on deploy, so run it before you merge.
-
-## Components
-
-Each component is one folder in `src/components/library`:
-
-| File | Holds |
-| --- | --- |
-| `<name>.tsx` | the source: exports the component and its `<Name>Props` type |
-| `demo.tsx` | the states shown at `/components/<name>` |
-| `README.md` | docs with Install, Props, States, Accessibility, Limits and Changelog |
-| `registry-item.json` | the [shadcn registry item](https://ui.shadcn.com/docs/registry/registry-item-json), with `meta.version` |
-
-Register the folder in `src/components/library/index.ts`. Installed files may import React, Next.js, each other and the pinned packages listed in `dependencies`.
-
-`npm run build` checks every folder and writes the installable files to `public/r/`. To prove they install into a new app and build there, run this with a network connection:
-
-```sh
-npm run check:install
-```
-
-It installs with the shadcn CLI and fails if a token class in a component produced no CSS. It does not run on deploy.
-
-An item with `"fixture": true` in `meta` is a throwaway, and the release check fails while one exists.
-
-## Colors
-
-Raw color values belong in `src/styles/tokens.css` and nowhere else. The check reads `src` and `public` (except the generated `public/r`) and fails on hex values, color functions, named colors and Tailwind palette classes. To add a color, add a token there, map it in the `@theme` block and use the utility, for example `text-ink-muted`.
-
-## Design tokens
-
-`src/styles/tokens.css` is the token contract. Edit the base block at the top to change the neutral and accent colors, radius, spacing unit, font, content width and motion. Color roles, type presets, spacing, radius and shadows follow from it. The typeface itself is loaded in `src/app/layout.tsx`.
-
-## Navigation
-
-`src/lib/routes.ts` holds every header and footer link. A new link starts as `planned` and points to `#`. When its page exists, set it to `built` with the real path. The type check fails if that path has no page.
+It runs in Chromium with the light color scheme. It does not measure color contrast, and it does not cover dark colors, other browsers, controls taken out of the Tab order or dynamic routes that no link reaches. It does not run on deploy, so run it before you merge.
 
 ## Release
 
@@ -88,4 +73,21 @@ Raw color values belong in `src/styles/tokens.css` and nowhere else. The check r
 npm run release-check
 ```
 
-It fails while any link is planned or any fixture component exists, then runs the full check.
+It fails while any header or footer link is `planned` or any example component marked as a fixture exists, then runs `npm run check`. It fails on a new copy of this project, and that is expected.
+
+## Deploy
+
+`netlify.toml` configures Netlify: each deploy runs `npm run check` and publishes only if it passes. Deploys to other hosts have not been tested.
+
+## Where things are
+
+| Path | Holds |
+| --- | --- |
+| `src/app/` | pages, the root layout, global styles and the page icon |
+| `src/components/shell/` | header, footer, phone menu, wordmark and shared link and button styles |
+| `src/components/library/` | one folder per installable component |
+| `src/lib/routes.ts` | every header and footer link |
+| `src/lib/site.ts` | the product name, short name and description |
+| `src/styles/tokens.css` | the token file: the only place for raw color values |
+| `scripts/` | the checks and the registry build |
+| `public/r/` | registry files written by `npm run build`, not committed |
