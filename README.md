@@ -28,7 +28,24 @@ npx playwright install chromium
 npm run check:browser
 ```
 
-The install is needed once. The command builds, serves and tests every route at 1920, 1440, 1024, 768, 390 and 320 pixels: horizontal overflow, overlapping text, a 16px screen gutter, 44px hit areas, visible keyboard focus, reduced motion, console errors and internal links. A failure names the route, width and element. Screenshots are written to `.browser-check/`.
+The install is needed once. On Linux or in a Codespace, add `--with-deps`.
+
+The command tests the checks themselves, builds, serves and then tests every route at 1920, 1440, 1024, 768, 390 and 320 pixels:
+
+| Check | Fails when |
+| --- | --- |
+| Overflow | content or text goes past the side of the screen or of an open menu |
+| Text overlap | two pieces of text cover each other |
+| Screen gutter | text or a filled or bordered box sits less than 16px from the side |
+| Hit area | a control cannot be clicked across 44 by 44 pixels (links inside a sentence are exempt) |
+| Focus | a control looks the same with and without keyboard focus |
+| Reduced motion | anything still transitions, animates or scrolls smoothly when reduced motion is requested |
+| Console | the page logs an error |
+| Links | an internal link or its `#fragment` leads nowhere |
+
+Phone menus and other popovers are opened from the keyboard and checked the same way. A failure names the route, widths and element. Screenshots are written to `.browser-check/`.
+
+It runs in Chromium with the light color scheme. Dark colors, other browsers and pages that no link reaches under a dynamic route are not covered. It does not run on deploy, so run it before you merge.
 
 ## Colors
 
