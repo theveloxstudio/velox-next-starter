@@ -7,6 +7,9 @@ Read the guide for the task before you edit:
 - Colors, typeface, name or layout: [docs/re-theming.md](docs/re-theming.md)
 - A page or a header or footer link: [docs/adding-a-page.md](docs/adding-a-page.md)
 - A component: [docs/adding-a-component.md](docs/adding-a-component.md)
+- A newer starter release: [docs/updating.md](docs/updating.md)
+
+Before your first change, run `git branch --all`. If no `starter` branch is listed and the files are still as received, commit them and run `git branch starter`. Updates depend on it.
 
 ## Commands
 
@@ -60,7 +63,7 @@ Run `npx playwright install chromium` once before the first `check:browser`. On 
 
 | You may change | Change only when asked | Never edit by hand |
 | --- | --- | --- |
-| `src/app/`, `src/components/`, `src/lib/`, `src/styles/tokens.css`, `public/`, `docs/`, `README.md` | `scripts/`, `eslint.config.mjs`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `netlify.toml`, `package.json`, `.nvmrc`, `.npmrc` | `package-lock.json`, `public/r/`, `.next/`, `next-env.d.ts`, the marked Next.js blocks below |
+| `src/app/`, `src/components/`, `src/lib/`, `src/styles/tokens.css`, `public/`, `docs/`, `README.md` | `scripts/`, `eslint.config.mjs`, `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `netlify.toml`, `package.json`, `CHANGELOG.md`, `.nvmrc`, `.npmrc` | `package-lock.json`, `public/r/`, `.next/`, `next-env.d.ts`, the marked Next.js blocks below |
 
 `npm install` writes `package-lock.json`, and `npm run build` writes `public/r/`.
 
