@@ -138,7 +138,7 @@ function main() {
     );
     rmSync(app, { recursive: true, force: true });
   } catch (error) {
-    throw new Error(`${error.message}\nThe app is kept at ${app}`);
+    throw new Error(`${error.message}\nThe app is kept at ${app}`, { cause: error });
   }
 }
 
