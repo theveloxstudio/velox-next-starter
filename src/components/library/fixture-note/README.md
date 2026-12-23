@@ -6,17 +6,51 @@ Server Component. No client code and no packages beyond React. Built for Next.js
 
 ## Install
 
-In a new app with a `src` directory and a `components.json`, from the root of that app:
+The files come from this repository, so run `npm run build` here first. `<starter>` below is this repository's folder.
+
+Run the steps from the root of the app that receives the component. It needs a `src` directory and the `@/*` import alias. To make a new one:
 
 ```sh
-npx shadcn@4.24.1 add <starter>/public/r/velox-tokens.json <starter>/public/r/fixture-note.json
+npx create-next-app@16.5.3 my-app --ts --tailwind --app --src-dir --import-alias "@/*" --yes
+cd my-app
 ```
 
-`<starter>` is the folder of this repository after `npm run build`. Then add one line to the global stylesheet, after the Tailwind import:
+The token file removes several default Tailwind classes, so the starter page of a new app loses some styling until you replace it.
 
-```css
-@import "../styles/velox-tokens.css";
-```
+1. If the app has no `components.json`, save this as `components.json` in its root. It tells the shadcn CLI where files go. Without it, the component lands outside `src`, where the import in step 4 cannot reach it.
+
+   ```json
+   {
+     "$schema": "https://ui.shadcn.com/schema.json",
+     "style": "new-york",
+     "rsc": true,
+     "tsx": true,
+     "tailwind": { "css": "src/app/globals.css", "baseColor": "neutral" },
+     "aliases": { "components": "@/components", "utils": "@/lib/utils" }
+   }
+   ```
+
+   An app that already has the file keeps it. The component then lands under its `components` alias, so use that alias in place of `@/components` in step 4.
+
+2. Add the token file and the component:
+
+   ```sh
+   npx shadcn@4.24.1 add <starter>/public/r/velox-tokens.json <starter>/public/r/fixture-note.json
+   ```
+
+   They land in `src/styles/velox-tokens.css` and `src/components/library/fixture-note/fixture-note.tsx`.
+
+3. In `src/app/globals.css`, add this line below `@import "tailwindcss";`:
+
+   ```css
+   @import "../styles/velox-tokens.css";
+   ```
+
+4. Import the component where you use it:
+
+   ```tsx
+   import { FixtureNote } from "@/components/library/fixture-note/fixture-note";
+   ```
 
 ## Props
 
