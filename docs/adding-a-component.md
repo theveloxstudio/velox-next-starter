@@ -86,13 +86,51 @@ A labeled number in a card. Server Component with no packages beyond React.
 
 ## Install
 
-After `npm run build` here, run this from the root of an app that has a `src` directory and a `components.json`:
+The files come from this repository, so run `npm run build` here first. `<starter>` below is this repository's folder.
+
+Run the steps from the root of the app that receives the component. It needs a `src` directory and the `@/*` import alias. To make a new one:
 
 ```sh
-npx shadcn@4.24.1 add <starter>/public/r/velox-tokens.json <starter>/public/r/stat-card.json
+npx create-next-app@16.5.3 my-app --ts --tailwind --app --src-dir --import-alias "@/*" --yes
+cd my-app
 ```
 
-`<starter>` is the folder of this repository. Then add `@import "../styles/velox-tokens.css";` to the global stylesheet, after the Tailwind import.
+The token file removes several default Tailwind classes, so the starter page of a new app loses some styling until you replace it.
+
+1. If the app has no `components.json`, save this as `components.json` in its root. It tells the shadcn CLI where files go. Without it, the component lands outside `src`, where the import in step 4 cannot reach it.
+
+   ```json
+   {
+     "$schema": "https://ui.shadcn.com/schema.json",
+     "style": "new-york",
+     "rsc": true,
+     "tsx": true,
+     "tailwind": { "css": "src/app/globals.css", "baseColor": "neutral" },
+     "aliases": { "components": "@/components", "utils": "@/lib/utils" }
+   }
+   ```
+
+   An app that already has the file keeps it. The component then lands under its `components` alias, so use that alias in place of `@/components` in step 4.
+
+2. Add the token file and the component:
+
+   ```sh
+   npx shadcn@4.24.1 add <starter>/public/r/velox-tokens.json <starter>/public/r/stat-card.json
+   ```
+
+   They land in `src/styles/velox-tokens.css` and `src/components/library/stat-card/stat-card.tsx`.
+
+3. In `src/app/globals.css`, add this line below `@import "tailwindcss";`:
+
+   ```css
+   @import "../styles/velox-tokens.css";
+   ```
+
+4. Import the component where you use it:
+
+   ```tsx
+   import { StatCard } from "@/components/library/stat-card/stat-card";
+   ```
 
 ## Props
 
