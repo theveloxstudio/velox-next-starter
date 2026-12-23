@@ -80,7 +80,13 @@ const brandFont = localFont({ src: "./fonts/brand.woff2", variable: "--font-bran
 ```
 
 4. On the `html` element, replace `GeistSans.variable` with `brandFont.variable`.
-5. In `src/styles/tokens.css`, replace `var(--font-geist-sans)` with `var(--font-brand)`.
+5. In `src/styles/tokens.css`, replace `--font-geist-sans` with `--font-brand`, so the line reads:
+
+   ```css
+   --base-font: var(--font-brand, ui-sans-serif), system-ui, sans-serif;
+   ```
+
+   Keep the `ui-sans-serif` inside `var()`. An app that installs the tokens without loading your font falls back to it. Without it, that app drops the whole stack and keeps the font it inherits.
 6. Run `npm uninstall geist` if nothing else uses it.
 
 For hosted fonts and other options, read `node_modules/next/dist/docs/app/getting-started/fonts.md`, which is there after `npm ci`.

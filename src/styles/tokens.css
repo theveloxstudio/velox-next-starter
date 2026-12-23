@@ -12,7 +12,8 @@
   --base-accent-chroma: 0;
   --base-radius: 0.625rem;
   --base-space: 0.25rem;
-  --base-font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* The fallback inside var() keeps the stack valid in an app that has not loaded the font. */
+  --base-font: var(--font-geist-sans, ui-sans-serif), system-ui, sans-serif;
   --base-content-width: 72rem;
   --base-duration: 140ms;
   --base-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
